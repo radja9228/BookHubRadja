@@ -40,7 +40,7 @@ Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.s
 Route::get('/checkout/sukses', [CheckoutController::class, 'success'])->name('checkout.success');
 
 Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
-
+Route::get('/orders/{order}/payment', [CheckoutController::class, 'payment'])->name('orders.payment');
 /*
 |--------------------------------------------------------------------------
 | Autentikasi

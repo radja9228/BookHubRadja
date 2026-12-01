@@ -54,9 +54,9 @@ return new class extends Migration
             $table->string('shipping_city');
             $table->string('shipping_state');
             $table->string('shipping_postal_code', 10);
-            $table->unsignedBigInteger('subtotal');
-            $table->unsignedBigInteger('shipping_cost');
-            $table->unsignedBigInteger('total');
+            $table->unsignedBigInteger('subtotal')->nullable();
+            $table->unsignedBigInteger('shipping_cost')->nullable();
+            $table->unsignedBigInteger('total')->nullable();
             $table->string('payment_method', 20);
             $table->enum('status', ['pending', 'processing', 'completed', 'cancelled'])->default('pending');
             $table->timestamps();
