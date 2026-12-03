@@ -177,6 +177,8 @@ class CheckoutController extends Controller
 
     public function notificationHandler(Request $request)
     {
+        \Illuminate\Support\Facades\Log::info('Midtrans Notification:', $request->all());
+
     // 1. Konfigurasi kredensial Midtrans
     Config::$serverKey = config('services.midtrans.server_key');
     Config::$isProduction = config('services.midtrans.is_production');
@@ -184,7 +186,6 @@ class CheckoutController extends Controller
     Config::$is3ds = config('services.midtrans.is3ds');
 
     try {
-        \Illuminate\Support\Facades\Log::info('Midtrans Notification:', $request->all());
         // 2. Ambil instance notifikasi dari Midtrans SDK
         $notif = new Notification();
 

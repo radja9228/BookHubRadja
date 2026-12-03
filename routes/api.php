@@ -1,5 +1,7 @@
 <?php
-use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\Store\CheckoutController as StoreCheckoutController;
+use Illuminate\Support\Facades\Route;
+
 
 // Route untuk menerima webhook dari Midtrans
-Route::post('/api/midtrans/notification', [CheckoutController::class, 'notificationHandler']);
+Route::post('/midtrans/notification', [StoreCheckoutController::class, 'notificationHandler']);
