@@ -10,7 +10,7 @@
 
       <div class="alert alert-error" {{ $errors->any() ? '' : 'hidden' }}>{{ $errors->first() ?? '' }}</div>
 
-      <form method="POST" action="{{ route('register.store') }}">
+      <form method="POST" action="{{ route('daftar.store') }}">
         @csrf
         <div class="form-group">
           <label for="name">Nama lengkap</label>

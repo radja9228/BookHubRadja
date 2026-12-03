@@ -50,8 +50,8 @@ Route::get('/orders/{order}/payment', [CheckoutController::class, 'payment'])->n
 Route::get('/masuk', LoginSelectController::class)->name('login.select');
 Route::get('/masuk/customer', [CustomerLoginController::class, 'create'])->name('login');
 Route::post('/masuk/customer', [CustomerLoginController::class, 'store'])->name('login.store');
-Route::get('/daftar', [RegisterController::class, 'create'])->name('register');
-Route::post('/daftar', [RegisterController::class, 'store'])->name('register.store');
+Route::get('/daftar', [RegisterController::class, 'create'])->name('daftar');
+Route::post('/daftar', [RegisterController::class, 'store'])->name('daftar.store');
 Route::post('/keluar', [CustomerLoginController::class, 'destroy'])->name('logout');
 
 Route::get('/masuk/admin', [AdminLoginController::class, 'create'])->name('admin.login');

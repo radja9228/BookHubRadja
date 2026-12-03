@@ -31,7 +31,7 @@
         <button type="submit" class="btn btn-primary btn-block btn-lg">Masuk</button>
       </form>
       <a href="{{ route('login.select') }}" class="back-to-select">&larr; Kembali ke pilihan login</a>
-      <p class="form-foot">Belum punya akun? <a href="{{ route('register') }}">Buat akun</a></p>
+      <p class="form-foot">Belum punya akun? <a href="{{ route('daftar') }}">Buat akun</a></p>
     </div>
   </div>
 @endsection

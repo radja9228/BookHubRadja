@@ -48,7 +48,7 @@
         </a>
       </div>
 
-      <p class="select-foot">Belum punya akun Customer? <a href="{{ route('register') }}">Daftar di sini</a></p>
+      <p class="select-foot">Belum punya akun Customer? <a href="{{ route('daftar') }}">Daftar di sini</a></p>
     </div>
   </div>
 @endsection
