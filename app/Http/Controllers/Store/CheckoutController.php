@@ -39,6 +39,7 @@ class CheckoutController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        // dd($request);
         $items = CartService::items($request);
 
         if ($items->isEmpty()) {
@@ -56,7 +57,7 @@ class CheckoutController extends Controller
             'postal_code' => ['required', 'string', 'max:10'],
             // Menyesuaikan metode pembayaran agar menerima midtrans jika diperlukan, 
             // atau tetap menggunakan aturan Anda sebelumnya:
-            'payment' => ['required', 'string'],
+            // 'payment' => ['required', 'string'],
         ]);
 
         foreach ($items as $item) {
@@ -87,7 +88,7 @@ class CheckoutController extends Controller
                 'subtotal' => $subtotal,
                 'shipping_cost' => $shipping,
                 'total' => $total,
-                'payment_method' => $data['payment'],
+                // 'payment_method' => $data['payment'],
                 'status' => 'pending',
             ]);
 
@@ -176,53 +177,70 @@ class CheckoutController extends Controller
 
     public function notificationHandler(Request $request)
     {
-        // 1. Konfigurasi kredensial Midtrans
-        Config::$serverKey = config('services.midtrans.server_key');
-        Config::$isProduction = config('services.midtrans.is_production');
-        Config::$isSanitized = config('services.midtrans.isSanitized');
-        Config::$is3ds = config('services.midtrans.is3ds');
+    // 1. Konfigurasi kredensial Midtrans
+    Config::$serverKey = config('services.midtrans.server_key');
+    Config::$isProduction = config('services.midtrans.is_production');
+    Config::$isSanitized = config('services.midtrans.isSanitized');
+    Config::$is3ds = config('services.midtrans.is3ds');
 
-        try {
-            // 2. Ambil instance notifikasi dari Midtrans SDK
-            $notif = new Notification();
+    try {
+        \Illuminate\Support\Facades\Log::info('Midtrans Notification:', $request->all());
+        // 2. Ambil instance notifikasi dari Midtrans SDK
+        $notif = new Notification();
 
-            $transactionStatus = $notif->transaction_status;
-            $fraudStatus = $notif->fraud_status;
-            $orderId = $notif->order_id;
+        $transactionStatus = $notif->transaction_status;
+        $fraudStatus = $notif->fraud_status;
+        $orderId = $notif->order_id;
+        
+        // --- AMBIL INFORMASI METODE PEMBAYARAN DARI MIDTRANS ---
+        $paymentType = $notif->payment_type; // contoh: 'bank_transfer', 'gopay', 'qris', dll.
+        $specificChannel = $paymentType;
 
-            // 3. Cari data pesanan berdasarkan Order ID
-            $order = Order::find($orderId);
-            if (! $order) {
-                return response()->json(['message' => 'Pesanan tidak ditemukan'], 404);
-            }
-
-            // 4. Perbarui status pesanan berdasarkan respons Midtrans
-            if ($transactionStatus == 'capture') {
-                if ($fraudStatus == 'challenge') {
-                    $order->status = 'pending';
-                } else {
-                    $order->status = 'processing';
-                }
-            } elseif ($transactionStatus == 'settlement') {
-                $order->status = 'processing'; // Atau 'completed' sesuai kebutuhan
-            } elseif ($transactionStatus == 'pending') {
-                $order->status = 'pending';
-            } elseif ($transactionStatus == 'deny' || $transactionStatus == 'expire' || $transactionStatus == 'cancel') {
-                $order->status = 'cancelled';
-
-                // Opsi: Jika dibatalkan/expired, kembalikan stok buku yang sempat dikurangi
-                foreach ($order->items as $item) {
-                    $item->book->increment('stock', $item->quantity);
-                }
-            }
-
-            $order->save();
-
-            return response()->json(['message' => 'Notifikasi berhasil diproses']);
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'Gagal memproses notifikasi: ' . $e->getMessage()], 500);
+        // Jika menggunakan bank transfer, biasanya Midtrans memberikan info banknya (misal: bca, bni, mandiri)
+        if (isset($notif->bank)) {
+            $specificChannel = $paymentType . ' - ' . strtoupper($notif->bank); // contoh: bank_transfer - BCA
+        } elseif (isset($notif->store)) {
+            // Jika lewat minimarket (indomaret/alfamart)
+            $specificChannel = $paymentType . ' - ' . strtoupper($notif->store);
         }
+        // ----------------------------------------------------
+
+        // 3. Cari data pesanan berdasarkan Order ID
+        $order = Order::find($orderId);
+        if (! $order) {
+            return response()->json(['message' => 'Pesanan tidak ditemukan'], 404);
+        }
+
+        // 4. Perbarui status pesanan berdasarkan respons Midtrans
+        if ($transactionStatus == 'capture') {
+            if ($fraudStatus == 'challenge') {
+                $order->status = 'pending';
+            } else {
+                $order->status = 'processing';
+            }
+        } elseif ($transactionStatus == 'settlement') {
+            $order->status = 'processing'; 
+        } elseif ($transactionStatus == 'pending') {
+            $order->status = 'pending';
+        } elseif ($transactionStatus == 'deny' || $transactionStatus == 'expire' || $transactionStatus == 'cancel') {
+            $order->status = 'cancelled';
+
+            foreach ($order->items as $item) {
+                $item->book->increment('stock', $item->quantity);
+            }
+        }
+
+        // --- SIMPAN METODE PEMBAYARAN KE DATABASE ---
+        $order->payment_method = $specificChannel;
+        // ------------------------------------------
+
+        $order->save();
+
+        return response()->json(['message' => 'Notifikasi berhasil diproses']);
+    } catch (\Exception $e) {
+        return response()->json(['message' => 'Gagal memproses notifikasi: ' . $e->getMessage()], 500);
     }
+    }   
 
     public function success(Request $request): View
     {

@@ -62,16 +62,6 @@
               </div>
             </div>
 
-            <h3 style="margin:26px 0 16px">Metode Pembayaran</h3>
-            <div class="payment-options">
-              @foreach (['card_test' => ['Kartu Tes', 'Kartu simulasi — tanpa tagihan sungguhan'], 'cod' => ['Bayar di Tempat', 'Bayar tunai saat pesanan tiba'], 'bank' => ['Transfer Bank', 'Transfer manual dengan konfirmasi pesanan']] as $value => [$label, $desc])
-                <label class="payment-option {{ old('payment', 'card_test') === $value ? 'selected' : '' }}">
-                  <input type="radio" name="payment" value="{{ $value }}" {{ old('payment', 'card_test') === $value ? 'checked' : '' }} />
-                  <span class="pm-info"><span class="pm-name">{{ $label }}</span><span class="pm-desc">{{ $desc }}</span></span>
-                </label>
-              @endforeach
-            </div>
-            @error('payment')<div class="field-error show">{{ $message }}</div>@enderror
 
             <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:24px">Buat Pesanan</button>
           </form>
