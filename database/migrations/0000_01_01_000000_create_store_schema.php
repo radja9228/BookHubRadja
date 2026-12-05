@@ -57,7 +57,7 @@ return new class extends Migration
             $table->unsignedBigInteger('subtotal')->nullable();
             $table->unsignedBigInteger('shipping_cost')->nullable();
             $table->unsignedBigInteger('total')->nullable();
-            $table->string('payment_method', 20);
+            $table->string('payment_method', 20)->nullable();
             $table->enum('status', ['pending', 'processing', 'completed', 'cancelled'])->default('pending');
             $table->timestamps();
         });
